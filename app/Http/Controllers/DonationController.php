@@ -20,7 +20,8 @@ class DonationController extends Controller
     {
         $request->validate([
             'amount' => 'required|numeric|min:10', 
-            'donor_name' => 'nullable|string|max:255'
+            'donor_name' => 'nullable|string|max:255',
+            'donor_email' => 'required|email|max:255'
         ]);
 
         $api = new Api(env('RAZORPAY_KEY'), env('RAZORPAY_SECRET'));
@@ -35,17 +36,20 @@ class DonationController extends Controller
             dd($e->getMessage()); 
         }
 
-        Donation::create([
+        $donation = Donation::create([
             'campaign_id' => $id,
             'order_id' => $order->id,
             'donor_name' => $request->donor_name ?? 'Anonymous',
+            'donor_email' => $request->donor_email,
             'amount' => $request->amount,
             'payment_status' => 2 // Pending
         ]);
 
         return view('checkout', [
             'orderId' => $order->id,
-            'amount' => $request->amount * 100
+            'amount' => $request->amount * 100,
+            'campaignId' => $id,
+            'donationId' => $donation->id
         ]);
     }
 
@@ -62,9 +66,17 @@ class DonationController extends Controller
 
             $api->utility->verifyPaymentSignature($attributes);
 
-            $donation = Donation::where('order_id', $request->razorpay_order_id)->first();
+           $donation = Donation::where('order_id', $request->razorpay_order_id)->first();
             if ($donation) {
-                $donation->update(['payment_status' => 1]); // Complete
+                // Ask Razorpay for the full payment details using the payment ID
+                $payment = $api->payment->fetch($request->razorpay_payment_id);
+
+                // Update all the columns, including our new ones
+                $donation->update([
+                    'payment_status' => 1, // Complete
+                    'payment_method' => $payment->method, // upi, card
+                    'payment_response' => json_encode($payment->toArray()) // Save raw data
+                ]);
             }
 
             return redirect()->route('donate.success', $donation->campaign_id)

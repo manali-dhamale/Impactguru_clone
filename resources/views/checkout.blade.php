@@ -9,6 +9,8 @@
             "currency": "INR", 
             "name": "ImpactGuru Clone", 
             "order_id": "{{ $orderId }}", 
+
+
             "modal": {
                 "ondismiss": function(){
                     // This runs if the user closes the popup
@@ -23,7 +25,7 @@
                     });
                 }
             },
-            "callback_url": "{{ route('donate.verify') }}", // Your server route
+            "callback_url": "{{ route('donate.verify', ['donation_id' => $donationId]) }}",// Your server route
             "redirect": true,
             
             "theme": { 

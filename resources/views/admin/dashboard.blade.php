@@ -1,26 +1,41 @@
-<h2 style="padding: 20px;">Admin Dashboard: All Campaigns</h2>
-<table border="1" width="100%" cellpadding="10" style="border-collapse: collapse; text-align: left;">
-    <tr style="background: #f4f4f4;">
-        <th>ID</th>
-        <th>Campaign Title</th>
-        <th>Creator Name</th>
-        <th>Target</th>
-        <th>Total Raised</th>
-        <th>Action</th>
-    </tr>
-    @foreach($campaigns as $campaign)
-    <tr>
-        <td>{{ $campaign->id }}</td>
-        <td>{{ $campaign->title }}</td>
-        <td>{{ $campaign->user->name }}</td> <td>₹{{ $campaign->target_amount }}</td>
+@extends('admin.layout')
 
-        <td style="font-weight: bold; color: #28a745;"> 
-                ₹{{ $campaign->donations()->where('payment_status', 1)->sum('amount') }}
-        </td>
-            
-        <td>
-            <a href="{{ route('admin.campaign.show', $campaign->id) }}" style="color: blue;">View Details & Donations</a>
-        </td>
-    </tr>
-    @endforeach
-</table>
+@section('content')
+    <h2 style="margin-top: 0; color: #2c3e50;">Platform Analytics Overview</h2>
+    
+    <p style="color: #666; margin-bottom: 30px;">Welcome back, Admin. Here is a summary of the platform's current performance.</p>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+        
+        <div class="card" style="border-left: 5px solid #3498db;">
+            <h4 style="margin: 0; color: #7f8c8d; text-transform: uppercase; font-size: 0.85rem;">Total Registered Users</h4>
+            <div style="font-size: 2.5rem; font-weight: bold; color: #2c3e50; margin-top: 10px;">
+                {{ $totalUsers }}
+            </div>
+        </div>
+
+        <div class="card" style="border-left: 5px solid #9b59b6;">
+            <h4 style="margin: 0; color: #7f8c8d; text-transform: uppercase; font-size: 0.85rem;">Total Campaigns</h4>
+            <div style="font-size: 2.5rem; font-weight: bold; color: #2c3e50; margin-top: 10px;">
+                {{ $totalCampaigns }}
+            </div>
+        </div>
+
+        <div class="card" style="border-left: 5px solid #2ecc71;">
+            <h4 style="margin: 0; color: #7f8c8d; text-transform: uppercase; font-size: 0.85rem;">Successful Donations</h4>
+            <div style="font-size: 2.5rem; font-weight: bold; color: #2ecc71; margin-top: 10px;">
+                ₹{{ number_format($totalFundsRaised) }}
+            </div>
+            <div style="font-size: 0.9rem; color: #95a5a6; margin-top: 5px;">From {{ $totalDonationsCount }} contributions</div>
+        </div>
+
+        <div class="card" style="border-left: 5px solid #e74c3c;">
+            <h4 style="margin: 0; color: #7f8c8d; text-transform: uppercase; font-size: 0.85rem;">Total Refunded</h4>
+            <div style="font-size: 2.5rem; font-weight: bold; color: #e74c3c; margin-top: 10px;">
+                ₹{{ number_format($totalFundsRefunded) }}
+            </div>
+            <div style="font-size: 0.9rem; color: #95a5a6; margin-top: 5px;">Across {{ $totalRefundsCount }} refunds</div>
+        </div>
+
+    </div>
+@endsection

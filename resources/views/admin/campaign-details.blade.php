@@ -1,46 +1,88 @@
-<div style="padding: 20px;">
-    <h2>Donations for: {{ $campaign->title }}</h2>
-    <a href="{{ route('admin.dashboard') }}">Back to Admin Dashboard</a>
-    
-    <table border="1" width="100%" cellpadding="10" style="border-collapse: collapse; text-align: left; margin-top: 20px;">
-        <tr style="background: #f4f4f4;">
-            <th>Donation ID</th>
-            <th>Donor Name</th>
-            <th>Amount</th>
-            
-            <th>Status</th>
-            <th>Admin Action</th>
-        </tr>
-        @foreach($donations as $donation)
-        <tr>
-            <td>{{ $donation->id }}</td>
-            <td>{{ $donation->donor_name }}</td>
-            <td>₹{{ $donation->amount }}</td>
+@extends('admin.layout')
 
-            
-            <td style="color: {{ $donation->payment_status == 3 ? 'red' : 'green' }}; font-weight: bold;">
-                @if($donation->payment_status == 1)
-                    PAID
-                @elseif($donation->payment_status == 3)
-                    REFUNDED
-                @else
-                    PENDING
-                @endif
-            </td>
-            
-            <td>
-                @if($donation->payment_status == 1)
-                    <form method="POST" action="{{ route('admin.refund', $donation->id) }}">
-                        @csrf
-                        <button type="submit" style="background: red; color: white; padding: 5px 10px; border: none; cursor: pointer; border-radius: 4px;">
-                            Process Refund
-                        </button>
-                    </form>
-                @else
-                    <span style="color: #777;">No Action Available</span>
-                @endif
-            </td>
-        </tr>
-        @endforeach
-    </table>
-</div>
+@section('content')
+    <h2 style="margin-top: 0;">Donations for: {{ $campaign->title }}</h2>
+    <a href="{{ route('admin.dashboard') }}" style="color: #666; text-decoration: none;">← Back to Dashboard</a>
+    
+    <div class="card" style="margin-top: 20px;">
+        <table>
+            <tr>
+                <th>ID & Donor</th>
+                <th>Amount & Method</th>
+                <th>Status</th>
+                <th>Admin Action / Refund Reason</th>
+            </tr>
+            @foreach($donations as $donation)
+            <tr>
+                <td>
+                    <strong>#{{ $donation->id }}</strong><br>
+                    {{ $donation->donor_name }}
+                </td>
+                
+                <td>
+                    <strong>₹{{ $donation->amount }}</strong><br>
+                    <span style="font-size: 0.85em; color: #555;">Method: {{ strtoupper($donation->payment_method ?? 'N/A') }}</span>
+                    
+                    @if($donation->payment_response)
+                        <details style="font-size: 0.8em; margin-top: 5px; cursor: pointer; color: #0da2e3;">
+                            <summary>View Gateway Data</summary>
+                            <div style="background: #f4f4f4; padding: 5px; margin-top: 5px; max-width: 250px; overflow-x: auto;">
+                                {{ $donation->payment_response }}
+                            </div>
+                        </details>
+                    @endif
+                </td>
+                
+                <td style="font-weight: bold; color: {{ $donation->payment_status == 3 ? 'red' : ($donation->payment_status == 1 ? 'green' : 'orange') }};">
+                    @if($donation->payment_status == 1) PAID
+                    @elseif($donation->payment_status == 3) REFUNDED
+                    @else PENDING
+                    @endif
+                </td>
+                
+                <!-- The Advanced Refund Form -->
+                <td>
+                    <!-- Calculate remaining balance -->
+                    @php $remaining = $donation->amount - $donation->refunded_amount; @endphp
+
+                    <!-- Show the form ONLY if they haven't maxed out refunds AND money is left -->
+                    @if($donation->payment_status == 1 && $donation->refund_count < 2 && $remaining > 0)
+                        <form method="POST" action="{{ route('admin.refund', $donation->id) }}" style="display: flex; flex-direction: column; gap: 8px; max-width: 200px;">
+                            @csrf
+                            
+                            <small style="color: #666; font-weight: bold;">Eligible for Refund: ₹{{ $remaining }}</small>
+                            
+                            <input type="number" name="refund_amount" max="{{ $remaining }}" required placeholder="Amount to refund" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+                            
+                            <textarea name="refund_reason" required placeholder="Reason for refund?" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px; height: 35px;"></textarea>
+                            
+                            <button type="submit" style="background: #e74c3c; color: white; padding: 8px; border: none; cursor: pointer; border-radius: 4px;">
+                                Process Refund
+                            </button>
+                        </form>
+                    @endif
+
+                    <!-- Refund Audit Trail Tracker (Shows up if a refund has happened) -->
+                    @if($donation->refund_count > 0)
+                        <div style="margin-top: 10px; font-size: 0.85em; color: #d35400; background: #fdebd0; padding: 8px; border-radius: 4px; max-width: 200px;">
+                            <strong>Total Refunded:</strong> ₹{{ $donation->refunded_amount }}<br>
+                            <strong>Times Refunded:</strong> {{ $donation->refund_count }} / 2
+                        </div>
+                    @endif
+
+                    <!-- Status Badge -->
+                    @if($donation->payment_status == 3 || $remaining <= 0)
+                        <div style="margin-top: 10px; color: #c0392b; font-weight: bold;">
+                            FULLY REFUNDED
+                        </div>
+                    @elseif($donation->refund_count >= 2)
+                        <div style="margin-top: 10px; color: #7f8c8d; font-size: 0.85em;">
+                            Max Refund Limit Reached
+                        </div>
+                    @endif
+                </td>
+            </tr>
+            @endforeach
+        </table>
+    </div>
+@endsection

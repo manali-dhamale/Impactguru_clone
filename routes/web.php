@@ -84,9 +84,14 @@ Route::get('/donate/error/{id}', [DonationController::class, 'failed'])->name('d
 use App\Http\Controllers\AdminController;
 use App\Http\Middleware\AdminMiddleware;
 
-// ADMIN ROUTES (Protected by Auth AND Admin Bouncer)
+// ADMIN ROUTES Group (Protected by Auth AND Admin Bouncer)
 Route::middleware(['auth', AdminMiddleware::class])->group(function () {
     Route::get('/admin', [AdminController::class, 'index'])->name('admin.dashboard');
+
+    Route::get('/admin/campaigns', [AdminController::class, 'campaigns'])->name('admin.campaigns');
+    Route::get('/admin/donations', [AdminController::class, 'donations'])->name('admin.donations');
+    Route::get('/admin/users', [AdminController::class, 'users'])->name('admin.users');
+
     Route::get('/admin/campaign/{id}', [AdminController::class, 'show'])->name('admin.campaign.show');
     Route::post('/admin/donation/{id}/refund', [AdminController::class, 'refund'])->name('admin.refund');
 });

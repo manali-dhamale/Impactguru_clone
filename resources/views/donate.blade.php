@@ -25,6 +25,13 @@
             <input type="text" name="donor_name" placeholder="Leave blank to donate anonymously" style="width: 100%; padding: 10px; margin-top: 5px;">
         </div>
 
+        
+
+        <div style="margin-top: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold;">Email Address *</label>
+            <input type="email" name="donor_email" required placeholder="Enter your email for the receipt" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+        </div>
+
         <button type="submit" style="width: 100%; padding: 12px; background: #ff8502; color: white; border: none; font-size: 16px; font-weight: bold; border-radius: 5px; cursor: pointer;">
             Complete Donation
         </button>
